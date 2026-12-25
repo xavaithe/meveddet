@@ -1,0 +1,182 @@
+// Meveddet · PostgreSQL 17 şeması
+// Uygulama: npx prisma migrate dev --name init  (yerelde)
+//           npx prisma migrate deploy           (Railway'de, build sonrası)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Cinsiyet {
+  KADIN
+  ERKEK
+}
+
+enum DogrulamaDurumu {
+  BEKLIYOR
+  DOGRULANDI
+  REDDEDILDI
+}
+
+enum VeliOnay {
+  YOK
+  BEKLIYOR
+  ONAYLANDI
+}
+
+enum TalepTuru {
+  TANISMA
+  FOTO_IZNI
+}
+
+enum TalepDurumu {
+  BEKLIYOR
+  KABUL
+  RED
+}
+
+enum GorusmeDurumu {
+  PLANLANDI
+  TAMAMLANDI
+  IPTAL
+}
+
+model User {
+  id              String           @id @default(cuid())
+  telefon         String           @unique          // E.164 biçimi, OTP ile doğrulanır
+  ad              String
+  cinsiyet        Cinsiyet
+  dogumYili       Int
+  dogrulama       DogrulamaDurumu  @default(BEKLIYOR) // e-Devlet / NVİ sonucu
+  dogrulamaAt     DateTime?
+  tcKimlikOzeti   String?          @unique          // Ham TCKN saklanmaz; yalnızca HMAC özeti
+  dondu           Boolean          @default(false)
+  fotoBulaniklik  Int              @default(16)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  profil          Profil?
+  veli            Veli?
+  gonderilenler   Talep[]          @relation("gonderen")
+  alinanlar       Talep[]          @relation("alici")
+  gorusmeA        Gorusme[]        @relation("kullaniciA")
+  gorusmeB        Gorusme[]        @relation("kullaniciB")
+  mesajlar        Mesaj[]
+}
+
+model Profil {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sehir         String
+  meslek        String
+  egitim        String
+  ibadet        String   // "5vakit" | "gayretli"
+  giyim         String[] // "tesettur" | "muhafazakar" | "sakal"
+  kazanc        String   // "faizsiz" | "katilim"
+  zamanlama     String   // "3-6" | "6-12"
+  mezhep        String?
+  aileYapisi    String?
+  cocukBekl     String?
+  calismaBekl   String?
+  niyet         String
+  degerler      String[]
+  cevaplar      String[] // 5 temel evlilik sorusu cevabı, sıra SORU dizisiyle eşleşir
+  updatedAt     DateTime @updatedAt
+}
+
+model Veli {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ad          String
+  yakinlik    String   // Baba, Abi, Amca, Dayı, Aile Büyüğü
+  telefon     String
+  onay        VeliOnay @default(BEKLIYOR)
+  onayAt      DateTime?
+  createdAt   DateTime @default(now())
+  gozlemler   GorusmeGozlemci[]
+}
+
+model Talep {
+  id          String       @id @default(cuid())
+  gonderenId  String
+  aliciId     String
+  gonderen    User         @relation("gonderen", fields: [gonderenId], references: [id], onDelete: Cascade)
+  alici       User         @relation("alici", fields: [aliciId], references: [id], onDelete: Cascade)
+  tur         TalepTuru
+  durum       TalepDurumu  @default(BEKLIYOR)
+  mesaj       String?
+  notu        String?      // Nazikçe ret mesajı
+  createdAt   DateTime     @default(now())
+
+  @@unique([gonderenId, aliciId, tur])
+  @@index([aliciId, durum])
+}
+
+model Gorusme {
+  id          String        @id @default(cuid())
+  kullaniciAId String
+  kullaniciBId String
+  kullaniciA  User          @relation("kullaniciA", fields: [kullaniciAId], references: [id], onDelete: Cascade)
+  kullaniciB  User          @relation("kullaniciB", fields: [kullaniciBId], references: [id], onDelete: Cascade)
+  aileTalebi  Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+
+  mesajlar    Mesaj[]
+  videolar    VideoOturum[]
+  gozlemciler GorusmeGozlemci[]
+
+  @@unique([kullaniciAId, kullaniciBId])
+}
+
+model Mesaj {
+  id           String   @id @default(cuid())
+  gorusmeId    String
+  gorusme      Gorusme  @relation(fields: [gorusmeId], references: [id], onDelete: Cascade)
+  gonderenId   String
+  gonderen     User     @relation(fields: [gonderenId], references: [id], onDelete: Cascade)
+  icerik       String
+  createdAt    DateTime @default(now())
+
+  @@index([gorusmeId, createdAt])
+}
+
+// Veli, belirli bir görüşmeye gözlemci olarak eklenir
+model GorusmeGozlemci {
+  gorusmeId  String
+  veliId     String
+  gorusme    Gorusme @relation(fields: [gorusmeId], references: [id], onDelete: Cascade)
+  veli       Veli    @relation(fields: [veliId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@id([gorusmeId, veliId])
+}
+
+model VideoOturum {
+  id            String        @id @default(cuid())
+  gorusmeId     String
+  gorusme       Gorusme       @relation(fields: [gorusmeId], references: [id], onDelete: Cascade)
+  dailyOdaAdi   String        @unique
+  planlananAt   DateTime
+  sureDakika    Int           @default(30)
+  durum         GorusmeDurumu @default(PLANLANDI)
+  olusturanId   String
+  createdAt     DateTime      @default(now())
+
+  @@index([gorusmeId, planlananAt])
+}
+
+model DenetimKaydi {
+  id        String   @id @default(cuid())
+  kullaniciId String?
+  eylem     String   // örn. "video.token", "talep.kabul", "iletisim.engel"
+  detay     Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

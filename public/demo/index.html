@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Meveddet · Huzur ve Muhabbetle Kurulan Yuvalar</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          zumrut: { DEFAULT: '#0F5132', koyu: '#093520' },
+          fildis: '#FAF8F5',
+          mat: '#C5A059',
+          antrasit: '#1E293B',
+          gri: '#64748B'
+        },
+        fontFamily: {
+          serif: ['"Playfair Display"', 'Lora', 'serif'],
+          sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif']
+        }
+      }
+    }
+  };
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  html, body { overflow-x: hidden; max-width: 100%; }
+  body { background: #FAF8F5; color: #1E293B; font-family: 'Plus Jakarta Sans', sans-serif; }
+  /* Geleneksel İslami yıldız deseni: opacity 0.04 */
+  .pattern { position: relative; isolation: isolate; }
+  .pattern::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .04;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M30 0 L36 22 L58 16 L42 30 L58 44 L36 38 L30 60 L24 38 L2 44 L18 30 L2 16 L24 22 Z' fill='none' stroke='%230F5132' stroke-width='1'/%3E%3C/svg%3E");
+  }
+  .blur-16 { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+  .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  input[type=range] { accent-color: #0F5132; }
+  [data-lucide] { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- Masaüstü üst navigasyon (sticky) -->
+<header class="hidden md:block sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-zumrut/10">
+  <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+    <div class="flex items-center gap-3 min-w-0">
+      <span class="font-serif text-2xl font-bold text-zumrut">Meveddet</span>
+      <span class="text-xs text-gri border-l border-mat/60 pl-3">Huzur ve Muhabbetle Kurulan Yuvalar</span>
+    </div>
+    <nav class="flex items-center gap-1">
+      <button data-act="tab" data-arg="kesfet" data-tab="kesfet" class="nav-btn flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-gri hover:bg-slate-100"><i data-lucide="search" class="w-4 h-4"></i>Keşfet</button>
+      <button data-act="tab" data-arg="talepler" data-tab="talepler" class="nav-btn flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-gri hover:bg-slate-100"><i data-lucide="inbox" class="w-4 h-4"></i>Talepler</button>
+      <button data-act="tab" data-arg="gorusme" data-tab="gorusme" class="nav-btn flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-gri hover:bg-slate-100"><i data-lucide="message-circle" class="w-4 h-4"></i>Görüşme Odası</button>
+      <button data-act="tab" data-arg="profil" data-tab="profil" class="nav-btn flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-gri hover:bg-slate-100"><i data-lucide="user-round" class="w-4 h-4"></i>Profilim &amp; Ayarlar</button>
+      <button data-act="bilgi" class="ml-2 flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-mat border border-mat/50 hover:bg-mat/10"><i data-lucide="info" class="w-4 h-4"></i>Niyet Beyanı</button>
+    </nav>
+  </div>
+</header>
+
+<!-- Mobil üst bar -->
+<header class="md:hidden sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-4 h-14 flex items-center justify-between">
+  <div class="min-w-0">
+    <span class="font-serif text-xl font-bold text-zumrut">Meveddet</span>
+    <span class="block text-[10px] text-gri leading-none">Huzur ve Muhabbetle Kurulan Yuvalar</span>
+  </div>
+  <button data-act="bilgi" class="w-10 h-10 rounded-full border border-mat/50 text-mat flex items-center justify-center" aria-label="Niyet beyanı"><i data-lucide="info" class="w-5 h-5"></i></button>
+</header>
+
+<main id="app" class="pattern max-w-6xl mx-auto px-4 md:px-6 pb-28 md:pb-12"></main>
+
+<!-- Mobil alt sekme çubuğu (başparmak erişimi) -->
+<nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 grid grid-cols-4 pb-[env(safe-area-inset-bottom)]">
+  <button data-act="tab" data-arg="kesfet" data-tab="kesfet" class="nav-btn flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold text-gri"><i data-lucide="search" class="w-5 h-5"></i>Keşfet</button>
+  <button data-act="tab" data-arg="talepler" data-tab="talepler" class="nav-btn flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold text-gri"><i data-lucide="inbox" class="w-5 h-5"></i>Talepler</button>
+  <button data-act="tab" data-arg="gorusme" data-tab="gorusme" class="nav-btn flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold text-gri leading-tight text-center"><i data-lucide="message-circle" class="w-5 h-5"></i>Görüşme Odası</button>
+  <button data-act="tab" data-arg="profil" data-tab="profil" class="nav-btn flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold text-gri leading-tight text-center"><i data-lucide="user-round" class="w-5 h-5"></i>Profilim &amp; Ayarlar</button>
+</nav>
+
+<!-- Modal -->
+<div id="modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end md:items-center justify-center md:p-6">
+  <div id="modalBox" class="pattern bg-white w-full md:max-w-2xl max-h-[92vh] overflow-y-auto overflow-x-hidden rounded-t-3xl md:rounded-3xl shadow-2xl"></div>
+</div>
+
+<!-- Bildirim -->
+<div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] hidden max-w-[90vw] bg-zumrut-koyu text-white text-sm px-4 py-2.5 rounded-xl shadow-lg text-center"></div>
+
+<script>
+/* ==========================================================================
+   Meveddet · İslami Evlilik ve Ciddi Tanışma Platformu (demo)
+   Tek dosya · HTML5 + Tailwind CDN + Vanilla JS + Lucide
+   ========================================================================== */
+
+const KEY = 'meveddet-v1';
+
+/* ---------- Sabit içerik ---------- */
+const SORU = [
+  'Evlilikten en temel beklentiniz ve yuva anlayışınız nedir?',
+  'İbadet hayatınız ve dini hassasiyetleriniz günlük yaşamınızı nasıl şekillendirir?',
+  'Aile büyükleriyle ilişkiler ve mahremiyet sınırları konusundaki düşünceniz nedir?',
+  'Maddi konularda (helal kazanç, israf, tasarruf) nasıl bir yaklaşım benimsersiniz?',
+  'Anlaşmazlık anlarında nasıl bir iletişim ve çözüm yolu izlersiniz?'
+];
+
+const HAZIR_SORU = [
+  'Hafta sonlarınızı ve boş vakitlerinizi genellikle nasıl değerlendirirsiniz?',
+  'Gelecek 5 yıl içinde kendinizi ve ailenizi nerede görüyorsunuz?',
+  'Ailenizle ilişkinizde sizin için en önemli ilke nedir?',
+  'Evlilikte ev içi sorumluluklar ve roller hakkında düşünceleriniz nelerdir?',
+  'Evlilik sürecinde ailelerimizin hangi aşamalarda yer almasını uygun görürsünüz?'
+];
+
+const SABLON = [
+  'Selamünaleyküm, profilinizdeki aile ve ibadet hassasiyetlerinizi kendime yakın buldum. Uygun görürseniz ailelerimizin bilgisi dahilinde tanışmak isterim.',
+  'Selamünaleyküm, niyet beyanınızdaki ciddiyeti takdirle okudum. Evlilik konusunda aynı istikameti paylaştığımızı düşünüyorum; görüşmek isterim.',
+  'Selamünaleyküm, değer listenizdeki faizsizlik ve helal kazanç hassasiyetiniz bana çok yakın geldi. Velilerimizle birlikte tanışmayı uygun görür müsünüz?'
+];
+
+const CEVAP = [
+  'Selamünaleyküm, mesajınız için teşekkür ederim. Bu konuları aile bilgisi dahilinde konuşmak isterim.',
+  'Güzel bir soru. Ben de bunu düşünüyorum; ayrıntıları bir sonraki görüşmemizde paylaşabilirim.',
+  'Ailemle de istişare edip size dönüş yapacağım, Allah hayırlısını versin.'
+];
+
+const IBADET_ETIKET = { '5vakit': '5 Vakit Namaz', 'gayretli': 'Vakit namazlarına gayretli' };
+const GIYIM_ETIKET  = { tesettur: 'Tesettürlü', muhafazakar: 'Muhafazakar giyim', sakal: 'Sakal / sünnet hassasiyeti' };
+const KAZANC_ETIKET = { faizsiz: 'Kesinlikle faizsiz', katilim: 'Katılım bankacılığı' };
+const ZAMAN_ETIKET  = { '3-6': '3-6 ay içinde', '6-12': '6-12 ay içinde' };
+
+const DEFAULT_FILTERS = { sehir: 'any', yas: 'any', ibadet: 'any', giyim: 'any', kazanc: 'any', zaman: 'any', veli: false };
+
+/* ---------- Aday verisi (3 kadın, 3 erkek) ---------- */
+const PROFILLER = [
+  {
+    id: 1, ad: 'Zeynep K.', cinsiyet: 'k', yas: 26, sehir: 'Ankara', meslek: 'Eczacı',
+    egitim: 'Lisans · Eczacılık', ibadet: '5vakit', giyim: ['tesettur'], kazanc: 'faizsiz', zaman: '3-6',
+    veliVar: true, veli: 'babası', uyum: 94, degerler: ['Sadakat', 'Sabır', 'İlim'],
+    zemin: 'linear-gradient(135deg,#0F5132,#093520)',
+    niyet: 'Sünnete uygun, sakin ve istikrarlı bir yuva hayal ediyorum. İlim ve ibadet hayatını önceleyen bir aile kurmak istiyorum.',
+    aile: 'Ailemle birlikte yaşıyorum; aile bağlarına çok önem veriyorum.',
+    mezhep: 'Hanefi · Ehl-i Sünnet çizgisi',
+    cocuk: 'Çocuk sahibi olmayı istiyorum; sayı konusunda açığım.',
+    calisma: 'Evlilikten sonra mesleğimi sürdürmek isterim; aile düzenine uyumlu esnek bir model hedefliyorum.',
+    cevaplar: [
+      'Sakin, saygılı ve Allah rızasını gözeten bir yuva. Karşılıklı destek ve sevgiyi her şeyin üstünde tutuyorum.',
+      'Beş vakit namazı aksatmamaya özen gösteriyorum; gününü Kur\'an okuma ve ilim ile planlıyorum.',
+      'Büyüklerime saygı ve ziyaret öncelikli. Evin mahremiyetini korumak için net ama sevgi dolu sınırlardan yanayım.',
+      'Helal kazanç ve israftan kaçınma temel ilkem. Birlikte bütçe yapıp küçük birikimler oluşturmak isterim.',
+      'Konuşmayı önemserim; öfkeli anlarda ara verip sakin bir dille yeniden konuşmayı tercih ederim.'
+    ]
+  },
+  {
+    id: 2, ad: 'Esma D.', cinsiyet: 'k', yas: 29, sehir: 'İstanbul', meslek: 'Öğretmen',
+    egitim: 'Yüksek Lisans · Eğitim Yönetimi', ibadet: 'gayretli', giyim: ['tesettur'], kazanc: 'katilim', zaman: '6-12',
+    veliVar: true, veli: 'abisi', uyum: 91, degerler: ['Merhamet', 'Düzen', 'Ahlak'],
+    zemin: 'linear-gradient(135deg,#8B6B3A,#C5A059)',
+    niyet: 'Eşimle birlikte hem dünyada hem ahirette huzurlu bir aile kurmayı hedefliyorum. Çocuklarımın Kur\'an ile büyümesini istiyorum.',
+    aile: 'Ailemle yakın, anne-babam ve abimle sık görüşüyoruz.',
+    mezhep: 'Hanefi · meşrep olarak muhafazakar',
+    cocuk: 'İki ya da üç çocuk düşünüyorum.',
+    calisma: 'Öğretmenliğime devam etmek istiyorum; ailemize zarar vermeyecek bir düzen şart.',
+    cevaplar: [
+      'Güven, merhamet ve birlikte büyümek. Evliliği ibadet ve yardımlaşma üzerine kurmak istiyorum.',
+      'Vakit namazlarına gayret ediyorum; hafta içi ders hazırlığımı, hafta sonu aile ziyaretlerini namazlarımla dengeliyorum.',
+      'Aile büyüklerine değer veriyorum. Mahremiyet konusunda eşimle önceden konuşup ortak bir çizgi belirlemek isterim.',
+      'Faizden uzak, katılım bankacılığı ürünlerini tercih ediyorum. İsrafı sevmem, tasarrufu ibadet gibi görüyorum.',
+      'Sakin kalmaya ve kırıcı olmamaya özen gösteririm. Sorunları yazıp birlikte çözüm önerisi üretmeyi severim.'
+    ]
+  },
+  {
+    id: 3, ad: 'Elif Y.', cinsiyet: 'k', yas: 24, sehir: 'Konya', meslek: 'Hemşire',
+    egitim: 'Lisans · Hemşirelik', ibadet: '5vakit', giyim: ['muhafazakar'], kazanc: 'faizsiz', zaman: '3-6',
+    veliVar: false, veli: 'aile büyüğü', uyum: 88, degerler: ['Fedakarlık', 'Samimiyet', 'Hayâ'],
+    zemin: 'linear-gradient(135deg,#1E4D3F,#0F5132)',
+    niyet: 'Hastanede çalıştığım için hayata şükür ve fedakârlık penceresinden bakıyorum. Samimi, ciddi bir niyetle yuva kurmak istiyorum.',
+    aile: 'Ailemle Konya\'da yaşıyorum; annem ve kardeşlerimle yakınım.',
+    mezhep: 'Hanefi · Ehl-i Sünnet',
+    cocuk: 'Çocuk sevgisi büyük; rahmet olarak görüyorum.',
+    calisma: 'Nöbet düzenime uygun bir eş bekliyorum; işimi sürdürmek isterim.',
+    cevaplar: [
+      'Karşılıklı saygı ve sabırla büyüyen bir yuva. Evlilik bir yardımlaşma akdi olarak görülmeli.',
+      'Namazlarımı vaktinde kılmaya çalışıyorum. Nöbet günlerinde bile dua ve zikri ihmal etmemeye çalışıyorum.',
+      'Anne ve babaya itaat ve ilgi önemli. Mahremiyet konusunda sade ve açık sınırları olan bir yapıyı tercih ederim.',
+      'Helal ve bereketli kazanç istiyorum. Gereksiz harcamayı azaltıp hayırlı işlere pay ayırmak isterim.',
+      'Yorucu bir işte çalıştığım için dinlenme anlarına önem veririm. Sakin bir ortamda ve dua ile çözüm ararım.'
+    ]
+  },
+  {
+    id: 4, ad: 'Yusuf K.', cinsiyet: 'e', yas: 30, sehir: 'İzmir', meslek: 'Muhasebe Uzmanı',
+    egitim: 'Lisans · İşletme', ibadet: '5vakit', giyim: ['sakal'], kazanc: 'faizsiz', zaman: '3-6',
+    veliVar: true, veli: 'babası', uyum: 92, degerler: ['Dürüstlük', 'Tevazu', 'Sorumluluk'],
+    zemin: 'linear-gradient(135deg,#64748B,#1E293B)',
+    niyet: 'Helal kazançla geçinen, ailesine karşı sorumlu bir yuva kurmak istiyorum. Evlilik kararında acele etmeden ama kararlı olmak istiyorum.',
+    aile: 'Babam ve annemle birlikte yaşıyorum; kardeşlerimle sık görüşüyoruz.',
+    mezhep: 'Hanefi · Ehl-i Sünnet',
+    cocuk: 'Çocuk sahibi olmak istiyorum, Allah nasip ederse.',
+    calisma: 'Eşimin de dilediği takdirde çalışmasına saygı duyarım; önceliği aile düzeni olmalı.',
+    cevaplar: [
+      'Dürüstlük ve sorumluluk üzerine kurulu bir yuva. Ailede her karar istişare ile alınmalı.',
+      'Vakit namazlarını cemaatle kılmaya özen gösteriyorum; ibadetle günümü planlamak bana huzur veriyor.',
+      'Büyüklerimizle sıcak ve saygılı bir ilişki kurulmalı. Mahremiyet, ailenin ortak anlayışıyla korunmalı.',
+      'Faizsiz bankacılık ve tasarruf kültürünü benimsiyorum. Bütçe yapmayı ve borçtan uzak durmayı önemsiyorum.',
+      'Sorunları hemen büyütmeden, sakin bir dille ve gerekirse büyüklerimizin fikrini alarak çözmeyi tercih ederim.'
+    ]
+  },
+  {
+    id: 5, ad: 'Mehmet A.', cinsiyet: 'e', yas: 33, sehir: 'Bursa', meslek: 'Mimar',
+    egitim: 'Yüksek Lisans · Mimarlık', ibadet: 'gayretli', giyim: ['sakal', 'muhafazakar'], kazanc: 'katilim', zaman: '6-12',
+    veliVar: true, veli: 'abisi', uyum: 90, degerler: ['Huzur', 'Emanet', 'İstikrar'],
+    zemin: 'linear-gradient(135deg,#0F5132,#1E4D3F)',
+    niyet: 'Yuvayı bir mimar olarak sağlam temeller üzerine kurmak istiyorum: sevgi, ibadet ve mali disiplin. Sakin bir hayat hedefliyorum.',
+    aile: 'Ailemle Bursa\'da yaşıyorum; abim ailemizin danışmanıdır.',
+    mezhep: 'Hanefi · meşrep olarak muhafazakar',
+    cocuk: 'Çocuklarımın dinî ve ahlaki eğitimine önem veririm.',
+    calisma: 'Mimarlık pratiğimi sürdürmek istiyorum; evde ve aile içinde dengeyi koruyacak bir plan istiyorum.',
+    cevaplar: [
+      'Huzur veren, emanete sadık bir yuva. Eşimle birlikte sorumluluk paylaşımı yapmak istiyorum.',
+      'Namazlarımı vaktinde kılmaya ve haftada birkaç gün sohbet halkasına katılmaya özen gösteriyorum.',
+      'Aile büyüklerine saygı ve düzenli ziyaret önemli. Mahremiyet için ev düzeni konusunda net bir anlayış isterim.',
+      'Katılım bankacılığı ve bütçe disiplini. Gereksiz israftan kaçınıp hayır işlerine pay ayırıyorum.',
+      'Konuşarak ve bir ara verip düşünerek çözüm ararım. Kırıcı ifadelerden uzak durmaya çalışırım.'
+    ]
+  },
+  {
+    id: 6, ad: 'Abdullah S.', cinsiyet: 'e', yas: 31, sehir: 'Konya', meslek: 'Makine Mühendisi',
+    egitim: 'Lisans · Makine Mühendisliği', ibadet: '5vakit', giyim: ['sakal'], kazanc: 'faizsiz', zaman: '3-6',
+    veliVar: true, veli: 'aile büyüğü', uyum: 96, degerler: ['Takva', 'Güven', 'Sünnet'],
+    zemin: 'linear-gradient(135deg,#C5A059,#8B6B3A)',
+    niyet: 'Sünnet üzere, ciddi ve kısa sürede sonuca varmayı hedefleyen bir niyetle tanışmak istiyorum. Ailelerin bilgisi dahilinde ilerlemeyi tercih ederim.',
+    aile: 'Ailemizin büyükleri ile birlikte karar almaya özen gösteririm.',
+    mezhep: 'Hanefi · Ehl-i Sünnet',
+    cocuk: 'Çocuk sahibi olmak ve onları iyi yetiştirmek istiyorum.',
+    calisma: 'Eşimin çalışmasına karşı değilim; ancak öncelik aile ve ibadet dengesi olmalı.',
+    cevaplar: [
+      'Takva üzerine kurulu, güven dolu bir yuva. Birlikte ilim öğrenip büyümeyi önemsiyorum.',
+      'Beş vakit namazı cemaatle kılmaya gayret ediyorum; gün içinde zikir ve kısa Kur\'an tilavetini ihmal etmiyorum.',
+      'Aile büyüklerimizin fikri bizim için değerli. Mahremiyet sınırlarını baştan konuşup netleştirmek isterim.',
+      'Faizsiz ve helal kazanç esastır. Tasarruf ve sadelik hayatımın parçası.',
+      'Öfkeyi yatıştırmak için önce dua ve sükûnet, sonra açık bir konuşma. Büyüklerimizin arabuluculuğuna da açığım.'
+    ]
+  }
+];
+
+/* ---------- Kişisel veri filtresi (regex) ---------- */
+const RX_KURALLAR = [
+  { re: /(\+?90[\s-]?)?0?\s?5\d{2}[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}\b/, etiket: 'telefon numarası' },
+  { re: /\b[\w.+-]+\s?@\s?[\w-]+(\.[\w-]+)+/i, etiket: 'e-posta adresi' },
+  { re: /(https?:\/\/|www\.|\b[\w-]+\.(com|net|org|tr|io|co|me|app|link)\b)/i, etiket: 'harici bağlantı' },
+  { re: /(@[\w.]{3,}|\b(insta(gram)?|ig|telegram|tg|whats\s?app|wp|snapchat|snap|facebook|tiktok|twitter)\b)/i, etiket: 'sosyal medya kullanıcı adı' }
+];
+
+function kisiselBilgi(metin) {
+  for (const k of RX_KURALLAR) if (k.re.test(metin)) return k.etiket;
+  return null;
+}
+
+/* ---------- Durum ---------- */
+function defaults() {
+  return {
+    tab: 'kesfet',
+    q: '',
+    filters: { ...DEFAULT_FILTERS },
+    unlocked: false,          // Önizleme kilidi (demo)
+    intro: false,             // Niyet beyanı kabul edildi mi
+    blur: 16,                 // Kullanıcının kendi fotoğraf bulanıklığı
+    veli: { ad: '', yakinlik: 'Baba', tel: '', onay: 'yok' },
+    dondu: false,             // Hesabı dondur (görünürlük kapalı)
+    requests: [
+      { id: 'r1', tur: 'tanisma', yon: 'gelen', pid: 4, durum: 'beklemede', mesaj: SABLON[1] },
+      { id: 'r2', tur: 'foto', yon: 'gelen', pid: 5, durum: 'beklemede' },
+      { id: 'r3', tur: 'foto', yon: 'giden', pid: 1, durum: 'beklemede' }
+    ],
+    chats: {
+      2: {
+        msgs: [
+          { from: 'sys', text: 'Görüşme kabul edildi. Veli gözlemci erişimi aktif.' },
+          { from: 'them', text: 'Selamünaleyküm, buyurun. Sorunuz olursa çekinmeden sorabilirsiniz.' }
+        ],
+        aile: false
+      }
+    },
+    active: 2,
+    quick: false,
+    warn: '',
+    draft: ''
+  };
+}
+
+let S;
+try {
+  const raw = localStorage.getItem(KEY);
+  S = raw ? { ...defaults(), ...JSON.parse(raw) } : defaults();
+} catch (e) {
+  S = defaults();
+}
+
+function kaydet() {
+  try {
+    const { warn, ...kalici } = S;
+    localStorage.setItem(KEY, JSON.stringify(kalici));
+  } catch (e) { /* depolama kullanılamıyorsa sessizce geç */ }
+}
+
+/* ---------- Yardımcılar ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const profil = id => PROFILLER.find(p => p.id === Number(id));
+const uid = () => 'r' + Date.now().toString(36) + Math.floor(Math.random() * 1000);
+
+function yasUyar(y, aralik) {
+  if (aralik === 'any') return true;
+  const [min, max] = aralik.split('-').map(Number);
+  return y >= min && y <= max;
+}
+
+function match(p) {
+  const f = S.filters;
+  if (S.q) {
+    const q = S.q.toLocaleLowerCase('tr');
+    const hay = [p.ad, p.sehir, p.meslek, p.egitim, ...p.degerler].join(' ').toLocaleLowerCase('tr');
+    if (!hay.includes(q)) return false;
+  }
+  if (f.sehir !== 'any' && p.sehir !== f.sehir) return false;
+  if (!yasUyar(p.yas, f.yas)) return false;
+  if (f.ibadet !== 'any' && p.ibadet !== f.ibadet) return false;
+  if (f.giyim !== 'any' && !p.giyim.includes(f.giyim)) return false;
+  if (f.kazanc !== 'any' && p.kazanc !== f.kazanc) return false;
+  if (f.zaman !== 'any' && p.zaman !== f.zaman) return false;
+  if (f.veli && !p.veliVar) return false;
+  return true;
+}
+
+function toast(metin) {
+  const t = document.getElementById('toast');
+  t.textContent = metin;
+  t.classList.remove('hidden');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.add('hidden'), 2600);
+}
+
+function modal(html) {
+  document.getElementById('modalBox').innerHTML = html;
+  document.getElementById('modal').classList.remove('hidden');
+  document.body.classList.add('overflow-hidden');
+  if (window.lucide) lucide.createIcons();
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.add('hidden');
+  document.body.classList.remove('overflow-hidden');
+}
+
+const rozetler = () => `
+  <div class="flex flex-wrap gap-1.5">
+    <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-full bg-emerald-50 text-zumrut border border-emerald-100"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i>e-Devlet Kimlik Doğrulamalı</span>
+    <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-full bg-emerald-50 text-zumrut border border-emerald-100"><i data-lucide="users" class="w-3.5 h-3.5"></i>Veli Onaylı</span>
+    <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-full bg-amber-50 text-amber-800 border border-mat/40"><i data-lucide="file-check" class="w-3.5 h-3.5"></i>Niyet Beyanı Tamamlandı</span>
+  </div>`;
+
+/* ---------- Eylemler (delegated) ---------- */
+const ACTIONS = {
+  tab: a => { S.tab = a; S.warn = ''; kaydet(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+  bilgi: () => introModal(),
+  introKabul: () => { S.intro = true; kaydet(); closeModal(); toast('Hoş geldiniz. Huzurlu bir yol dileriz.'); },
+  kapat: () => closeModal(),
+  kilit: () => {
+    S.unlocked = !S.unlocked; kaydet(); render();
+    toast(S.unlocked ? 'Önizleme açık (demo): fotoğraflar bulanık değil.' : 'Mahremiyet koruması yeniden etkin.');
+  },
+  filtrePanel: () => modal(`<div class="p-5 md:p-7"><div class="flex items-center justify-between mb-4"><h2 class="font-serif text-xl text-zumrut font-semibold">Gelişmiş Filtre</h2><button data-act="kapat" class="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center" aria-label="Kapat"><i data-lucide="x" class="w-5 h-5"></i></button></div>${filtreFormu()}<button data-act="kapat" class="mt-6 w-full bg-zumrut text-white rounded-xl py-3 font-semibold">Sonuçları Göster</button></div>`),
+  filtreSifirla: () => { S.filters = { ...DEFAULT_FILTERS }; kaydet(); render(); },
+  detay: a => profilAc(a),
+  foto: a => fotoIste(a),
+  talepSablon: a => { const [pid, i] = a.split(':'); tanismaGonder(pid, Number(i)); },
+  kabul: a => istekYanit(a, 'kabul'),
+  red: a => istekYanit(a, 'red'),
+  sohbet: a => { S.active = Number(a); S.quick = false; kaydet(); render(); },
+  hazirToggle: () => { S.quick = !S.quick; kaydet(); render(); },
+  hazirSoru: a => mesajGonder(HAZIR_SORU[Number(a)]),
+  aileTalep: aileTalebi,
+  veliOnay: () => {
+    S.veli.onay = S.veli.onay === 'onaylandi' ? 'beklemede' : 'onaylandi';
+    kaydet(); render();
+    toast(S.veli.onay === 'onaylandi' ? 'Veli onayı alındı (demo).' : 'Veli onayı beklemeye alındı.');
+  },
+  veliSil: () => { S.veli = { ad: '', yakinlik: 'Baba', tel: '', onay: 'yok' }; kaydet(); render(); toast('Veli bilgisi kaldırıldı.'); },
+  dondur: () => {
+    S.dondu = !S.dondu; kaydet(); render();
+    toast(S.dondu ? 'Hesabınız dondu: profiliniz gizlendi.' : 'Hesabınız yeniden görünür.');
+  }
+};
+
+document.addEventListener('click', e => {
+  if (e.target.id === 'modal') { closeModal(); return; }
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const fn = ACTIONS[el.dataset.act];
+  if (fn) fn(el.dataset.arg, el);
+});
+
+document.addEventListener('change', e => {
+  if (e.target.id === 'kabulKutu') {
+    const b = document.getElementById('devamBtn');
+    if (b) b.disabled = !e.target.checked;
+    return;
+  }
+  const k = e.target.dataset.f;
+  if (!k) return;
+  S.filters[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  kaydet();
+  renderCards();
+});
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'ara') {
+    S.q = e.target.value; kaydet(); renderCards();
+  }
+  if (e.target.id === 'blurRange') {
+    S.blur = Number(e.target.value); kaydet();
+    document.getElementById('blurVal').textContent = S.blur;
+    document.getElementById('blurPrev').firstElementChild.style.filter = `blur(${S.blur}px)`;
+  }
+});
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'mesajForm') mesajGonder(document.getElementById('mesajInput').value);
+  if (e.target.id === 'veliForm') veliKaydet(e.target);
+});
+
+/* ---------- İş mantığı ---------- */
+function tanismaGonder(pid, i) {
+  pid = Number(pid);
+  if (S.dondu) return toast('Hesabınız dondurulmuş durumda. Görünürlüğü açtıktan sonra talep gönderebilirsiniz.');
+  if (S.requests.some(r => r.yon === 'giden' && r.tur === 'tanisma' && r.pid === pid))
+    return toast('Bu aday için zaten bekleyen bir tanışma talebiniz var.');
+  S.requests.unshift({ id: uid(), tur: 'tanisma', yon: 'giden', pid, durum: 'beklemede', mesaj: SABLON[i] });
+  kaydet(); closeModal();
+  toast('Tanışma talebi gönderildi. Veli bilgisi ile birlikte değerlendirilecek.');
+  render();
+}
+
+function fotoIste(pid) {
+  pid = Number(pid);
+  if (S.requests.some(r => r.yon === 'giden' && r.tur === 'foto' && r.pid === pid))
+    return toast('Bu aday için zaten bekleyen bir fotoğraf izni talebiniz var.');
+  S.requests.unshift({ id: uid(), tur: 'foto', yon: 'giden', pid, durum: 'beklemede' });
+  kaydet();
+  toast('Fotoğraf görüntüleme izni talebi gönderildi.');
+  render();
+}
+
+function istekYanit(id, karar) {
+  const r = S.requests.find(x => String(x.id) === String(id));
+  if (!r) return;
+  if (karar === 'kabul') {
+    r.durum = 'kabul';
+    if (r.tur === 'tanisma') {
+      if (!S.chats[r.pid]) {
+        S.chats[r.pid] = {
+          msgs: [
+            { from: 'sys', text: 'Görüşme başlatıldı. Veli gözlemci erişimi aktif.' },
+            { from: 'them', text: 'Selamünaleyküm, tanıştığımıza memnun oldum. Buyurun, sorularınızı sorabilirsiniz.' }
+          ],
+          aile: false
+        };
+      }
+      S.active = r.pid;
+      S.tab = 'gorusme';
+      toast('Görüşme başlatıldı.');
+    } else {
+      toast('Fotoğraf görüntüleme izni verildi.');
+    }
+  } else {
+    r.durum = 'red';
+    r.not = 'Allah size hayırlısını nasip etsin. Bu defa uygun bir eşleşme olmadı; sizin için daha uygun bir yuva nasip olmasını dileriz.';
+    toast('Nazik bir ret mesajı iletildi.');
+  }
+  kaydet(); render();
+}
+
+function aileTalebi() {
+  const c = S.chats[S.active];
+  if (!c) return;
+  if (c.aile) return toast('Aile tanışması talebi zaten gönderildi.');
+  c.aile = true;
+  c.msgs.push({ from: 'sys', text: 'Aile tanışması talep edildi. Tarafların velileri bilgilendirildi; onay bekleniyor.' });
+  kaydet(); render();
+}
+
+function mesajGonder(metin) {
+  const pid = S.active;
+  const c = S.chats[pid];
+  if (!c) return;
+  const t = String(metin || '').trim();
+  if (!t) return;
+  if (S.dondu) return toast('Hesabınız dondurulmuş durumda; mesaj gönderemezsiniz.');
+
+  const etiket = kisiselBilgi(t);
+  if (etiket) {
+    S.warn = `Aile tanışması onaylanmadan kişisel iletişim bilgisi paylaşılamaz. (${etiket} tespit edildi, mesaj iletilmedi.)`;
+    S.draft = t;
+    render();
+    return;
+  }
+
+  S.warn = ''; S.draft = '';
+  c.msgs.push({ from: 'me', text: t });
+  kaydet(); render();
+
+  setTimeout(() => {
+    const cc = S.chats[pid];
+    if (!cc) return;
+    cc.msgs.push({ from: 'them', text: CEVAP[Math.floor(Math.random() * CEVAP.length)] });
+    kaydet();
+    if (S.tab === 'gorusme' && S.active === pid) render();
+  }, 1400);
+}
+
+function veliKaydet(f) {
+  const ad = f.ad.value.trim();
+  const yakinlik = f.yakinlik.value;
+  const tel = f.tel.value.trim();
+  if (!ad || !tel) return toast('Veli adı ve telefon bilgisi gereklidir.');
+  if (!/^(\+?90|0)?\s?5\d{2}[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}$/.test(tel)) return toast('Telefon numarasını 05xx biçiminde giriniz.');
+  S.veli = { ad, yakinlik, tel, onay: 'beklemede' };
+  kaydet(); render();
+  toast('Veli bilgisi kaydedildi; onay bekleniyor.');
+}
+
+/* ---------- Bileşenler ---------- */
+function filtreFormu() {
+  const f = S.filters;
+  const sel = (key, label, opts) => `
+    <label class="block">
+      <span class="text-sm font-semibold text-antrasit">${label}</span>
+      <select data-f="${key}" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-zumrut/40">
+        ${opts.map(([v, t]) => `<option value="${v}" ${f[key] === v ? 'selected' : ''}>${t}</option>`).join('')}
+      </select>
+    </label>`;
+  return `
+    <div class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-serif text-lg font-semibold text-zumrut">Filtrele</h2>
+        <button data-act="filtreSifirla" class="text-xs text-gri underline underline-offset-4">Sıfırla</button>
+      </div>
+      ${sel('sehir', 'Şehir', [['any', 'Tüm şehirler'], ['İstanbul', 'İstanbul'], ['Ankara', 'Ankara'], ['Konya', 'Konya'], ['Bursa', 'Bursa'], ['İzmir', 'İzmir']])}
+      ${sel('yas', 'Yaş aralığı', [['any', 'Tümü'], ['22-26', '22 – 26'], ['27-30', '27 – 30'], ['31-35', '31 – 35']])}
+      ${sel('ibadet', 'İbadet hassasiyeti', [['any', 'Tümü'], ['5vakit', '5 Vakit Namaz'], ['gayretli', 'Vakit namazlarına gayretli']])}
+      ${sel('giyim', 'Giyim & tesettür', [['any', 'Tümü'], ['tesettur', 'Tesettürlü'], ['muhafazakar', 'Muhafazakar giyim'], ['sakal', 'Sakal / sünnet hassasiyeti']])}
+      ${sel('kazanc', 'Helal kazanç & faiz', [['any', 'Tümü'], ['faizsiz', 'Kesinlikle faizsiz'], ['katilim', 'Katılım bankacılığı']])}
+      ${sel('zaman', 'Evlilik zamanlaması', [['any', 'Tümü'], ['3-6', '3-6 ay içinde'], ['6-12', '6-12 ay içinde']])}
+      <label class="flex items-start gap-2 text-sm cursor-pointer">
+        <input type="checkbox" data-f="veli" ${f.veli ? 'checked' : ''} class="mt-0.5 accent-[#0F5132] w-4 h-4" />
+        <span>Veli görüşmesi durumu: yalnızca veli bilgisi ekli olanlar</span>
+      </label>
+    </div>`;
+}
+
+function kart(p) {
+  const kilitli = !S.unlocked;
+  return `
+  <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col min-w-0">
+    <div class="relative h-40 flex items-center justify-center" style="background:${p.zemin}">
+      <span class="font-serif text-6xl text-white/90 select-none">${esc(p.ad[0])}</span>
+      ${kilitli ? '<div class="absolute inset-0 blur-16" style="background:rgba(255,255,255,.06)"></div>' : ''}
+      <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 bg-white/95 text-zumrut text-xs font-semibold px-2.5 py-1 rounded-full shadow">
+        <i data-lucide="${kilitli ? 'lock' : 'unlock'}" class="w-3.5 h-3.5"></i>${kilitli ? 'Mahremiyet Korumalı' : 'Önizleme Açık'}
+      </span>
+      <span class="absolute bottom-3 right-3 bg-gradient-to-r from-[#C5A059] to-[#A8843F] text-white text-xs font-bold px-3 py-1 rounded-full border border-white/40 shadow">%${p.uyum} Değer Uyumu</span>
+    </div>
+    <div class="p-4 flex flex-col gap-3 min-w-0">
+      <div class="min-w-0">
+        <h3 class="font-serif text-xl font-semibold text-antrasit break-words">${esc(p.ad)}, ${p.yas}</h3>
+        <p class="text-sm text-gri break-words">${esc(p.sehir)} · ${esc(p.meslek)}</p>
+        <p class="text-xs text-gri break-words">${esc(p.egitim)}</p>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        ${p.degerler.slice(0, 3).map(d => `<span class="text-xs bg-zumrut/10 text-zumrut px-2 py-1 rounded-full">${esc(d)}</span>`).join('')}
+      </div>
+      <p class="text-sm text-antrasit line-clamp-2 break-words">${esc(p.niyet)}</p>
+      ${rozetler()}
+      <div class="grid grid-cols-2 gap-2 mt-auto pt-1">
+        <button data-act="detay" data-arg="${p.id}" class="rounded-xl border border-zumrut text-zumrut font-semibold text-sm py-2.5 hover:bg-zumrut/5">Detaylı İncele</button>
+        <button data-act="detay" data-arg="${p.id}" class="rounded-xl bg-zumrut text-white font-semibold text-sm py-2.5 hover:bg-zumrut-koyu">Tanışma Talebi Gönder</button>
+      </div>
+      ${kilitli ? `<button data-act="foto" data-arg="${p.id}" class="text-xs text-zumrut underline underline-offset-4 self-start">Fotoğraf Görüntüleme İzni İste</button>` : ''}
+    </div>
+  </article>`;
+}
+
+function renderCards() {
+  const el = document.getElementById('cards');
+  if (!el) return;
+  const liste = PROFILLER.filter(match);
+  el.innerHTML = liste.length
+    ? liste.map(kart).join('')
+    : '<div class="col-span-full text-center text-gri py-12 bg-white rounded-2xl border">Bu kriterlere uygun aday bulunamadı. Filtreleri genişletmeyi deneyin.</div>';
+  document.getElementById('sayac').textContent = liste.length;
+  if (window.lucide) lucide.createIcons();
+}
+
+function profilAc(id) {
+  const p = profil(id);
+  if (!p) return;
+  const tanismaBekliyor = S.requests.find(r => r.yon === 'giden' && r.tur === 'tanisma' && r.pid === p.id);
+  const kilitli = !S.unlocked;
+  const dl = (items) => items.map(([k, v]) => `
+    <div class="rounded-xl bg-fildis p-3 min-w-0">
+      <dt class="text-xs text-gri">${k}</dt>
+      <dd class="text-sm font-semibold text-antrasit break-words">${esc(v)}</dd>
+    </div>`).join('');
+
+  modal(`
+    <div>
+      <div class="relative h-44 md:h-52 flex items-center justify-center md:rounded-t-3xl" style="background:${p.zemin}">
+        <span class="font-serif text-7xl text-white/90 select-none">${esc(p.ad[0])}</span>
+        ${kilitli ? '<div class="absolute inset-0 blur-16" style="background:rgba(255,255,255,.06)"></div>' : ''}
+        <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 bg-white/95 text-zumrut text-xs font-semibold px-2.5 py-1 rounded-full shadow">
+          <i data-lucide="${kilitli ? 'lock' : 'unlock'}" class="w-3.5 h-3.5"></i>${kilitli ? 'Mahremiyet Korumalı' : 'Önizleme Açık'}
+        </span>
+        <button data-act="kapat" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 text-antrasit flex items-center justify-center shadow" aria-label="Kapat"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="p-5 md:p-7 space-y-6 min-w-0">
+        <div class="flex items-start justify-between gap-3 min-w-0">
+          <div class="min-w-0">
+            <h2 class="font-serif text-2xl font-semibold text-antrasit break-words">${esc(p.ad)}, ${p.yas}</h2>
+            <p class="text-sm text-gri break-words">${esc(p.sehir)} · ${esc(p.meslek)}</p>
+          </div>
+          <span class="shrink-0 bg-gradient-to-r from-[#C5A059] to-[#A8843F] text-white text-xs font-bold px-3 py-1.5 rounded-full">%${p.uyum} Değer Uyumu</span>
+        </div>
+
+        ${rozetler()}
+
+        ${kilitli ? `<button data-act="foto" data-arg="${p.id}" class="w-full rounded-xl border border-zumrut text-zumrut font-semibold text-sm py-2.5">Fotoğraf Görüntüleme İzni İste</button>` : ''}
+
+        <section class="space-y-3">
+          <h3 class="font-serif text-lg font-semibold text-zumrut">Kişisel Bilgiler</h3>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${dl([['Eğitim', p.egitim], ['Mezhep / meşrep', p.mezhep], ['Aile yapısı', p.aile], ['Çocuk beklentisi', p.cocuk], ['Çalışma beklentisi', p.calisma]])}
+          </dl>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class="font-serif text-lg font-semibold text-zumrut">İslami Uyum &amp; Evlilik Zamanlaması</h3>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${dl([
+              ['İbadet', IBADET_ETIKET[p.ibadet]],
+              ['Giyim & tesettür', p.giyim.map(g => GIYIM_ETIKET[g]).join(', ')],
+              ['Helal kazanç', KAZANC_ETIKET[p.kazanc]],
+              ['Evlilik zamanlaması', ZAMAN_ETIKET[p.zaman]],
+              ['Veli bilgisi', p.veliVar ? `Adayın ${p.veli} ekli` : 'Eklenmedi']
+            ])}
+          </dl>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class="font-serif text-lg font-semibold text-zumrut">5 Temel Evlilik Sorusu</h3>
+          ${SORU.map((s, i) => `
+            <div class="rounded-xl border border-slate-200 p-3.5 min-w-0">
+              <p class="text-sm font-semibold text-zumrut break-words">${i + 1}. ${esc(s)}</p>
+              <p class="text-sm text-antrasit mt-1.5 leading-relaxed break-words">${esc(p.cevaplar[i])}</p>
+            </div>`).join('')}
+        </section>
+
+        <section class="space-y-3">
+          <h3 class="font-serif text-lg font-semibold text-zumrut">Hazır Nezaket Şablonlarıyla Tanışma Talebi</h3>
+          ${tanismaBekliyor
+            ? '<p class="text-sm text-gri bg-fildis rounded-xl p-3">Bu aday için bekleyen bir tanışma talebiniz var.</p>'
+            : SABLON.map((m, i) => `
+              <button data-act="talepSablon" data-arg="${p.id}:${i}" class="w-full text-left rounded-xl border border-slate-200 hover:border-zumrut hover:bg-zumrut/5 p-3.5 text-sm text-antrasit leading-relaxed break-words">“${esc(m)}”</button>`).join('')}
+        </section>
+
+        <button data-act="kapat" class="w-full rounded-xl border border-slate-300 text-antrasit font-semibold py-3">Kapat</button>
+      </div>
+    </div>`);
+}
+
+function introModal() {
+  modal(`
+    <div class="p-6 md:p-8 space-y-5">
+      <div class="text-center">
+        <p class="font-serif text-3xl text-zumrut font-bold">Meveddet</p>
+        <p class="text-sm text-gri mt-1">Huzur ve Muhabbetle Kurulan Yuvalar</p>
+      </div>
+      <div class="rounded-2xl bg-fildis border border-mat/40 p-5">
+        <p class="font-serif text-lg leading-relaxed text-antrasit italic">“Evlilik, iki kalbin Allah rızası istikametinde bir araya geldiği mukaddes bir akittir. Meveddet; ciddi niyetli, ibadet ve ahlak hassasiyeti olan kullanıcıları aile bilgisi ve veli gözetiminde buluşturur.”</p>
+      </div>
+      <ul class="space-y-2 text-sm text-antrasit list-disc pl-5">
+        <li>Kişisel iletişim bilgisi, aile tanışması onaylanmadan paylaşılamaz.</li>
+        <li>Fotoğraflar mahremiyet koruması altındadır; görüntüleme izinle açılır.</li>
+        <li>Görüşmeler veli gözlemci erişimine açıktır.</li>
+      </ul>
+      <label class="flex items-start gap-3 cursor-pointer">
+        <input id="kabulKutu" type="checkbox" ${S.intro ? 'checked' : ''} class="mt-1 w-5 h-5 accent-[#0F5132]" />
+        <span class="text-sm font-semibold text-antrasit">Usule Uygun Görüşme Kurallarını Kabul Ediyorum</span>
+      </label>
+      <button id="devamBtn" data-act="introKabul" ${S.intro ? '' : 'disabled'} class="w-full rounded-xl bg-zumrut text-white py-3 font-semibold disabled:opacity-40 disabled:cursor-not-allowed">Devam Et</button>
+    </div>`);
+}
+
+function viewKesfet() {
+  const sayac = PROFILLER.filter(match).length;
+  return `
+  <section class="pt-5 md:pt-8 pb-4 text-center">
+    <h1 class="font-serif text-3xl md:text-4xl font-bold text-zumrut">Meveddet</h1>
+    <p class="text-gri text-sm mt-1">Huzur ve Muhabbetle Kurulan Yuvalar</p>
+  </section>
+
+  <div class="flex flex-col sm:flex-row gap-2 mb-4 min-w-0">
+    <div class="relative flex-1 min-w-0">
+      <i data-lucide="search" class="w-4 h-4 text-gri absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+      <input id="ara" value="${esc(S.q)}" type="search" placeholder="Şehir, meslek veya değer ara…" class="w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-zumrut/40" />
+    </div>
+    <div class="flex gap-2">
+      <button data-act="filtrePanel" class="md:hidden flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-zumrut text-zumrut font-semibold text-sm px-4 py-2.5"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i>Filtre</button>
+      <button data-act="kilit" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-xl ${S.unlocked ? 'bg-mat text-white' : 'bg-white border border-mat text-mat'} font-semibold text-sm px-4 py-2.5 whitespace-nowrap">
+        <i data-lucide="${S.unlocked ? 'unlock' : 'lock'}" class="w-4 h-4"></i>${S.unlocked ? 'Önizleme Kilidini Kapat' : 'Önizleme Kilidini Aç'}
+      </button>
+    </div>
+  </div>
+
+  <div class="md:grid md:grid-cols-[260px_1fr] md:gap-6 min-w-0">
+    <aside class="hidden md:block bg-white rounded-2xl border border-slate-200 p-5 h-fit md:sticky md:top-24">
+      ${filtreFormu()}
+    </aside>
+    <div class="min-w-0">
+      <p class="text-sm text-gri mb-3"><span id="sayac">${sayac}</span> aday listeleniyor</p>
+      <div id="cards" class="grid gap-4 sm:grid-cols-2 min-w-0"></div>
+    </div>
+  </div>`;
+}
+
+function viewTalepler() {
+  const durum = {
+    beklemede: ['Beklemede', 'bg-amber-50 text-amber-700'],
+    kabul: ['Kabul edildi', 'bg-emerald-50 text-zumrut'],
+    red: ['Nazikçe reddedildi', 'bg-slate-100 text-gri']
+  };
+  const kartR = (r, gelenMi) => {
+    const p = profil(r.pid);
+    const [dt, dc] = durum[r.durum];
+    const baslik = r.tur === 'tanisma' ? 'Tanışma talebi' : 'Fotoğraf görüntüleme izni';
+    const aksiyon = gelenMi && r.durum === 'beklemede' ? `
+      <div class="grid grid-cols-2 gap-2 mt-3">
+        <button data-act="kabul" data-arg="${r.id}" class="rounded-xl bg-zumrut text-white text-sm font-semibold py-2.5">${r.tur === 'tanisma' ? 'Kabul Et (Görüşme Başlat)' : 'İzin Ver'}</button>
+        <button data-act="red" data-arg="${r.id}" class="rounded-xl border border-slate-300 text-antrasit text-sm font-semibold py-2.5">Nazikçe Reddet</button>
+      </div>` : '';
+    const mesaj = r.tur === 'tanisma' && r.mesaj ? `<p class="text-sm text-antrasit bg-fildis rounded-xl p-3 mt-3 leading-relaxed break-words">“${esc(r.mesaj)}”</p>` : '';
+    const not = r.not ? `<p class="text-xs text-gri mt-2 italic break-words">Gönderilen nezaket mesajı: ${esc(r.not)}</p>` : '';
+    return `
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 min-w-0">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="font-semibold text-antrasit break-words">${esc(p.ad)}, ${p.yas}</p>
+            <p class="text-xs text-gri">${baslik} · ${gelenMi ? 'Size geldi' : 'Sizden gönderildi'}</p>
+          </div>
+          <span class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full ${dc}">${dt}</span>
+        </div>
+        ${mesaj}${not}${aksiyon}
+      </div>`;
+  };
+  const gelen = S.requests.filter(r => r.yon === 'gelen');
+  const giden = S.requests.filter(r => r.yon === 'giden');
+  const bos = '<p class="text-sm text-gri bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center">Henüz kayıt yok.</p>';
+  return `
+  <section class="pt-5 md:pt-8 space-y-7 min-w-0">
+    <div>
+      <h1 class="font-serif text-2xl md:text-3xl font-bold text-zumrut">Talepler</h1>
+      <p class="text-sm text-gri mt-1">Tanışma talepleri ve fotoğraf görüntüleme izinleri burada yönetilir.</p>
+    </div>
+    <div class="space-y-3">
+      <h2 class="font-semibold text-antrasit">Gelen talepler</h2>
+      <div class="grid gap-3 md:grid-cols-2">${gelen.length ? gelen.map(r => kartR(r, true)).join('') : bos}</div>
+    </div>
+    <div class="space-y-3">
+      <h2 class="font-semibold text-antrasit">Giden talepler</h2>
+      <div class="grid gap-3 md:grid-cols-2">${giden.length ? giden.map(r => kartR(r, false)).join('') : bos}</div>
+    </div>
+  </section>`;
+}
+
+function viewGorusme() {
+  const ids = Object.keys(S.chats).map(Number);
+  if (!ids.length) {
+    return `
+    <section class="pt-12 text-center space-y-3">
+      <h1 class="font-serif text-2xl font-bold text-zumrut">Görüşme Odası</h1>
+      <p class="text-gri max-w-md mx-auto">Henüz aktif bir görüşmeniz yok. Talepler ekranından bir tanışma talebini kabul ederek görüşmeyi başlatabilirsiniz.</p>
+      <button data-act="tab" data-arg="talepler" class="rounded-xl bg-zumrut text-white px-5 py-3 font-semibold">Taleplere Git</button>
+    </section>`;
+  }
+  const aktif = ids.includes(S.active) ? S.active : ids[0];
+  const p = profil(aktif);
+  const c = S.chats[aktif];
+
+  const mesajlar = c.msgs.map(m => {
+    if (m.from === 'sys') return `<div class="text-center text-xs text-gri bg-slate-100 rounded-lg px-3 py-2 mx-auto max-w-[90%]">${esc(m.text)}</div>`;
+    const me = m.from === 'me';
+    return `<div class="flex ${me ? 'justify-end' : 'justify-start'}">
+      <div class="max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed break-words ${me ? 'bg-zumrut text-white rounded-br-sm' : 'bg-fildis border border-slate-200 rounded-bl-sm'}">${esc(m.text)}</div>
+    </div>`;
+  }).join('');
+
+  const listele = ids.map(id => {
+    const q = profil(id);
+    const on = id === aktif;
+    return `<button data-act="sohbet" data-arg="${id}" class="flex-1 min-w-[140px] md:flex-none md:w-full text-left rounded-xl px-3 py-2.5 text-sm ${on ? 'bg-zumrut text-white' : 'bg-slate-100 hover:bg-slate-200 text-antrasit'}">
+      <span class="font-semibold block break-words">${esc(q.ad)}, ${q.yas}</span>
+      <span class="block text-xs opacity-80">${esc(q.sehir)}</span>
+    </button>`;
+  }).join('');
+
+  const hazir = S.quick ? `
+    <div class="flex flex-wrap gap-2 pt-3">
+      ${HAZIR_SORU.map((s, i) => `<button data-act="hazirSoru" data-arg="${i}" class="text-xs text-left rounded-full border border-zumrut/30 text-zumrut px-3 py-1.5 hover:bg-zumrut/5 max-w-full break-words">${esc(s)}</button>`).join('')}
+    </div>` : '';
+
+  return `
+  <section class="pt-5 md:pt-8 min-w-0">
+    <h1 class="font-serif text-2xl md:text-3xl font-bold text-zumrut mb-4">Görüşme Odası</h1>
+    <div class="md:grid md:grid-cols-[260px_1fr] md:gap-4 min-w-0">
+      <aside class="bg-white rounded-2xl border border-slate-200 p-3 mb-3 md:mb-0 min-w-0 h-fit">
+        <h2 class="text-xs font-semibold text-gri px-1 mb-2 uppercase tracking-wide">Aktif Görüşmeler</h2>
+        <div class="flex flex-wrap md:flex-col gap-2">${listele}</div>
+      </aside>
+
+      <section class="bg-white rounded-2xl border border-slate-200 flex flex-col min-w-0 h-[72vh] md:h-[calc(100vh-11rem)] overflow-hidden">
+        <div class="p-4 border-b border-slate-200 space-y-3">
+          <div class="rounded-xl bg-amber-50 border border-mat/40 text-amber-900 text-xs md:text-sm p-3 flex gap-2 items-start">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0 mt-0.5"></i>
+            <span class="break-words">Bu görüşme İslami usullere uygunluk ve güvenlik amacıyla adayın ${esc(p.veli)} gözlemci erişimine açıktır.</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 flex-wrap min-w-0">
+            <p class="font-semibold text-antrasit break-words min-w-0">${esc(p.ad)}, ${p.yas}</p>
+            <div class="flex gap-2 flex-wrap">
+              <button data-act="hazirToggle" class="text-sm rounded-xl border border-slate-300 px-3 py-2 font-semibold">${S.quick ? 'Soruları Gizle' : 'Hazır Sorular'}</button>
+              <button data-act="aileTalep" class="text-sm rounded-xl ${c.aile ? 'bg-slate-200 text-gri' : 'bg-mat text-white'} px-3 py-2 font-semibold">${c.aile ? 'Aile Tanışması Talep Edildi' : 'Aile Tanışması Talep Et'}</button>
+            </div>
+          </div>
+          ${hazir}
+        </div>
+
+        <div id="mesajlar" class="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-3 min-h-0">${mesajlar}</div>
+
+        ${S.warn ? `<div class="mx-4 mb-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm p-3 flex gap-2 items-start"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i><span class="break-words">${esc(S.warn)}</span></div>` : ''}
+
+        <form id="mesajForm" class="p-3 border-t border-slate-200 flex gap-2">
+          <input id="mesajInput" value="${esc(S.draft)}" maxlength="500" autocomplete="off" placeholder="Saygılı ve ciddi bir dille yazın…" class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-zumrut/40" />
+          <button class="rounded-xl bg-zumrut text-white px-4 font-semibold text-sm">Gönder</button>
+        </form>
+      </section>
+    </div>
+  </section>`;
+}
+
+function viewProfil() {
+  const v = S.veli;
+  const onayEtiket = {
+    yok: ['Veli eklenmedi', 'bg-slate-100 text-gri'],
+    beklemede: ['Veli onayı bekleniyor', 'bg-amber-50 text-amber-700'],
+    onaylandi: ['Veli onaylı', 'bg-emerald-50 text-zumrut']
+  }[v.onay || 'yok'];
+  const yakinliklar = ['Baba', 'Abi', 'Amca', 'Dayı', 'Aile Büyüğü'];
+  return `
+  <section class="pt-5 md:pt-8 max-w-3xl mx-auto space-y-5 min-w-0">
+    <h1 class="font-serif text-2xl md:text-3xl font-bold text-zumrut">Profilim &amp; Ayarlar</h1>
+
+    ${S.dondu ? '<div class="rounded-xl bg-slate-100 border border-slate-300 p-4 text-sm text-antrasit">Hesabınız dondurulmuş durumda: profiliniz adaylara gösterilmiyor.</div>' : ''}
+
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+      <div>
+        <h2 class="font-semibold text-antrasit">Fotoğraf bulanıklık seviyesi</h2>
+        <p class="text-sm text-gri mt-1">Adaylar fotoğrafınızı bu seviyede bulanık görür. Önerilen değer 16 px.</p>
+      </div>
+      <div class="flex items-center gap-4 min-w-0">
+        <div id="blurPrev" class="relative w-24 h-24 shrink-0 rounded-2xl overflow-hidden flex items-center justify-center" style="background:linear-gradient(135deg,#0F5132,#093520)">
+          <span class="font-serif text-4xl text-white/90" style="filter:blur(${S.blur}px)">M</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <input id="blurRange" type="range" min="0" max="24" value="${S.blur}" class="w-full" />
+          <p class="text-sm text-antrasit mt-1"><span id="blurVal">${S.blur}</span> px</p>
+        </div>
+      </div>
+    </div>
+
+    <form id="veliForm" class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <h2 class="font-semibold text-antrasit">Veli / refakatçi bilgileri</h2>
+          <p class="text-sm text-gri mt-1">Görüşmelerde gözlemci olarak yer alacak kişi.</p>
+        </div>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${onayEtiket[1]}">${onayEtiket[0]}</span>
+      </div>
+      <div class="grid sm:grid-cols-3 gap-3">
+        <label class="block min-w-0"><span class="text-sm font-semibold">Ad soyad</span>
+          <input name="ad" value="${esc(v.ad)}" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-zumrut/40" /></label>
+        <label class="block min-w-0"><span class="text-sm font-semibold">Yakınlık</span>
+          <select name="yakinlik" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm">
+            ${yakinliklar.map(y => `<option ${v.yakinlik === y ? 'selected' : ''}>${y}</option>`).join('')}
+          </select></label>
+        <label class="block min-w-0"><span class="text-sm font-semibold">Telefon</span>
+          <input name="tel" type="tel" value="${esc(v.tel)}" placeholder="05xx xxx xx xx" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-zumrut/40" /></label>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button class="rounded-xl bg-zumrut text-white px-5 py-2.5 font-semibold text-sm">Veli Bilgisini Kaydet</button>
+        ${v.onay !== 'yok' ? `<button type="button" data-act="veliOnay" class="rounded-xl border border-zumrut text-zumrut px-4 py-2.5 font-semibold text-sm">${v.onay === 'onaylandi' ? 'Onayı Geri Al' : 'Onayı Onayla (demo)'}</button>
+        <button type="button" data-act="veliSil" class="rounded-xl border border-slate-300 text-gri px-4 py-2.5 font-semibold text-sm">Veli Bilgisini Kaldır</button>` : ''}
+      </div>
+    </form>
+
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 flex items-center justify-between gap-4">
+      <div class="min-w-0">
+        <h2 class="font-semibold text-antrasit">Hesabı dondur</h2>
+        <p class="text-sm text-gri mt-1">Açıkken profiliniz adaylara gösterilmez ve yeni talep gönderemezsiniz.</p>
+      </div>
+      <button data-act="dondur" role="switch" aria-checked="${S.dondu}" class="shrink-0 relative w-14 h-8 rounded-full transition ${S.dondu ? 'bg-zumrut' : 'bg-slate-300'}">
+        <span class="absolute top-1 ${S.dondu ? 'left-7' : 'left-1'} w-6 h-6 rounded-full bg-white shadow transition-all"></span>
+      </button>
+    </div>
+  </section>`;
+}
+
+/* ---------- Render ---------- */
+function render() {
+  document.querySelectorAll('[data-tab]').forEach(b => {
+    const on = b.dataset.tab === S.tab;
+    b.classList.toggle('text-zumrut', on);
+    b.classList.toggle('bg-zumrut/10', on);
+    b.classList.toggle('text-gri', !on);
+    b.setAttribute('aria-current', on ? 'page' : 'false');
+  });
+  const vistalar = { kesfet: viewKesfet, talepler: viewTalepler, gorusme: viewGorusme, profil: viewProfil };
+  document.getElementById('app').innerHTML = (vistalar[S.tab] || viewKesfet)();
+  if (S.tab === 'kesfet') renderCards();
+  const m = document.getElementById('mesajlar');
+  if (m) m.scrollTop = m.scrollHeight;
+  if (window.lucide) lucide.createIcons();
+}
+
+render();
+if (!S.intro) introModal();
+</script>
+</body>
+</html>
